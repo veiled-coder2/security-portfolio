@@ -218,9 +218,6 @@ application directory when building the Docker image.
 
 ## 📸 Project Screenshots
 
-Add screenshots as the project progresses. Replace each placeholder with
-a relative path to the screenshot committed to this repository.
-
 ### 1. Floci running locally
 
 *Show the Floci backend and its UI/dashboard running.*
