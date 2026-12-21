@@ -240,46 +240,45 @@ a relative path to the screenshot committed to this repository.
 
 *Show the Floci backend and its UI/dashboard running.*
 
-![Floci dashboard screenshot](./screenshots/floci-dashboard.png)
+
+![Floci backend dashboard screenshot](./screenshots/floci_backend.png)
+![Floci ui dashboard  screenshot](./screenshots/floci_ui_running.png)
+
 
 ### 2. GitHub OIDC identity provider
 
 *Show the GitHub Actions OIDC provider registered in Floci.*
 
-![OIDC provider screenshot](./screenshots/oidc-provider.png)
+![OIDC provider screenshot](./screenshots/github_oidc_provider.png)
 
 ### 3. IAM role and trust policy
 
 *Show the `GitHubActionsTerraformRole` and its trust relationship.*
 
-![IAM role trust policy
-screenshot](./screenshots/iam-role-trust-policy.png)
+![IAM role trust policy screenshot cli](./screenshots/trust_policy_cli.png)
+![IAM role trust policy screenshot ui](./screenshots/trust_policy_ui.png)
+
 
 ### 4. IAM permissions policy
 
-*Add this screenshot after creating and attaching the role's permissions
-policy.*
 
 ![IAM permissions policy
 screenshot](./screenshots/iam-permissions-policy.png)
 
 ### 5. GitHub Actions workflow
 
-*Add a screenshot of a successful workflow run.*
 
 ![GitHub Actions workflow
 screenshot](./screenshots/github-actions-workflow.png)
 
 ### 6. Terraform-managed S3 bucket
 
-*Add a screenshot showing the S3 bucket created in Floci through
-Terraform.*
 
 ![Floci S3 bucket screenshot](./screenshots/floci-s3-bucket.png)
 
 ### 7. Application deployment
 
-*Add screenshots showing the updated Profile Studio application after a
+*screenshots showing the updated Profile Studio application after a
 successful deployment.*
 
 ![Profile Studio deployment
@@ -287,15 +286,13 @@ screenshot](./screenshots/profile-studio-deployment.png)
 
 ### 8. Kubernetes deployment and Service
 
-*Add screenshots of the Kubernetes Deployment, Pods, and stable Service
+*screenshots of the Kubernetes Deployment, Pods, and stable Service
 endpoint when this stage is implemented.*
 
 ![Kubernetes deployment
 screenshot](./screenshots/kubernetes-deployment.png)
 
-> 📌 Create a `screenshots/` directory inside this project folder and
-> place your image files there. The image paths above are placeholders
-> until you add the actual screenshots.
+
 
 ## 🛣️ Implementation Roadmap
 
