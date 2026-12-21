@@ -180,21 +180,6 @@ The S3 bucket is intended for backup files; it is not a replacement for
 MongoDB and does not automatically back up the database merely by
 existing.
 
-## 🧰 Technology Stack
-
-  Area                                Technology
-  ----------------------------------- ---------------------
-  Source control                      Git and GitHub
-  CI/CD                               GitHub Actions
-  Application containers              Docker
-  Local application orchestration     Docker Compose
-  Container orchestration (planned)   Kubernetes
-  Infrastructure as Code              Terraform
-  AWS service simulation              Floci
-  Identity federation                 GitHub Actions OIDC
-  Temporary credentials               AWS STS
-  Access control                      IAM
-  Object storage (simulated)          S3
 
 ## 📁 Repository Structure
 
