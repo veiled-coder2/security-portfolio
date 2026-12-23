@@ -130,19 +130,6 @@ The role's **trust policy** defines who is allowed to assume the role.
 The role's **permissions policy** defines what the role is allowed to do
 after it has been assumed.
 
-### Current IAM progress
-
--   [x] Configure the local Floci AWS emulator.
--   [x] Create the GitHub Actions OIDC provider in Floci.
--   [x] Create the `GitHubActionsTerraformRole` role.
--   [x] Configure the role trust policy for the repository and `master`
-    branch.
--   [ ] Create a least-privilege permissions policy for the resources
-    the project will manage.
--   [ ] Attach the permissions policy to `GitHubActionsTerraformRole`.
--   [ ] Verify the role and policy using AWS CLI commands against Floci.
--   [ ] Test whether the Floci version in use supports the intended
-    GitHub OIDC token exchange end to end.
 
 > ⚠️ **Compatibility note:** Floci is an emulator, not the AWS cloud
 > service. Support for individual AWS APIs and external OIDC token
