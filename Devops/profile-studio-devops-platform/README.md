@@ -281,7 +281,7 @@ screenshot](./screenshots/kubernetes-deployment.png)
 -   [x] Local Floci emulator configured.
 -   [x] GitHub OIDC provider created in Floci.
 -   [x] IAM role created with a repository/branch trust policy.
--   [ ] Create and attach the role's permissions policy.
+-   [x] Create and attach the role's permissions policy.
 -   [ ] Verify IAM resources through the AWS CLI.
 -   [ ] Confirm the supported OIDC/STS authentication flow in Floci.
 -   [ ] Create Terraform configuration for the S3 backup bucket.
