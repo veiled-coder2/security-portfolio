@@ -241,11 +241,10 @@ application directory when building the Docker image.
 ![IAM role trust policy screenshot ui](./screenshots/trust_policy_ui.png)
 
 
-### 4. IAM permissions policy
+### 4. IAM permissions policy-role attachment
 
 
-![IAM permissions policy
-screenshot](./screenshots/iam-permissions-policy.png)
+![IAM permissions policy screenshot](./screenshots/policy-role-attachment.png)
 
 ### 5. GitHub Actions workflow
 
