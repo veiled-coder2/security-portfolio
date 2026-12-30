@@ -1,0 +1,52 @@
+
+name: Application CI/CD
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - 'Devops/profile-studio/**'
+      - '.github/workflows/application-ci-cd.yml'
+
+  workflow_dispatch:
+
+jobs:
+  application-ci:
+    name: Build and Validate Profile Studio
+    runs-on: self-hosted
+
+    steps:
+      # Step 1: Download the repository
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Step 2: Set up Node.js
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # Step 3: Install application dependencies
+      - name: Install dependencies
+        working-directory: Devops/profile-studio
+        run: npm ci
+
+      # Step 4: Check JavaScript syntax
+      - name: Validate JavaScript
+        working-directory: Devops/profile-studio
+        run: |
+          node --check server.js
+          node --check public/app.js
+
+      # Step 5: Validate Docker Compose configuration
+      - name: Validate Docker Compose
+        run: docker compose -f Devops/profile-studio/docker-compose.yaml config -q
+
+      # Step 6: Build Docker image
+      - name: Build application Docker image
+        run: |
+          docker build \
+            -t profile-studio:ci \
+            -f Devops/profile-studio/Dockerfile \
+            Devops/profile-studio
