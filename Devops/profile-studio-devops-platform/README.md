@@ -80,12 +80,15 @@ The application CI/CD implementation is documented in two stages: local Docker C
 ### Part A: Local Docker CI/CD
 
 This stage demonstrates how GitHub Actions automates application validation, Docker image building, and local deployment using a self-hosted runner, without relying on a container registry.
+### Part A: Local Docker CI/CD
+
+This stage demonstrates how GitHub Actions automates application validation, Docker image building, and local deployment using a self-hosted runner and Docker Compose.
 
 #### 1. Successful local CI/CD workflow
 
-The GitHub Actions workflow executes the application validation, Docker image build, and Docker Compose deployment stages.
+The GitHub Actions workflow shows the complete execution of the local application CI/CD pipeline, from checking out the repository and installing dependencies to validating the application, building the Docker image, and deploying it using Docker Compose. All workflow steps completed successfully.
 
-![Successful local CI/CD workflow](./screenshots/local-ci-cd-workflow.png)
+![Successful local CI/CD workflow showing all executed steps](./screenshots/local-ci-cd-workflow.png)
 
 #### 2. Locally built Docker image
 
@@ -93,11 +96,15 @@ The workflow builds the Profile Studio Docker image locally and tags it as `prof
 
 ![Locally built Profile Studio Docker image](./screenshots/local-docker-image.png)
 
-#### 3. Running containers and deployed application
+#### 3. Running Profile Studio containers
 
-Docker Compose runs the backend and MongoDB containers. The application is accessible locally at `http://localhost:3000`.
+Docker Compose runs the backend and MongoDB containers. Both containers should be running after a successful deployment.
 
 ![Running Profile Studio Docker containers](./screenshots/local-docker-containers.png)
+
+#### 4. Profile Studio running locally
+
+The deployed application is accessible locally at `http://localhost:3000`.
 
 ![Profile Studio running locally](./screenshots/local-profile-studio-running.png)
 
@@ -338,37 +345,19 @@ The application workflow references the existing application directory when buil
 
 ![IAM permissions policy screenshot](./screenshots/policy-role-attachment.png)
 
-### 5. GitHub Actions workflow
-
-*Show the successful application CI/CD workflow execution.*
-
-![GitHub Actions workflow screenshot](./screenshots/github-actions-workflow.png)
-
-### 6. Local Docker image build
-
-*Show the Profile Studio Docker image built locally by the GitHub Actions runner.*
-
-![Local Docker image build](./screenshots/local-docker-image.png)
-
-### 7. Local Docker containers
-
-*Show the running Profile Studio backend and MongoDB containers.*
-
-![Local Docker containers](./screenshots/local-docker-containers.png)
-
-### 8. GHCR package
+### 5. GHCR package
 
 *Show the Profile Studio package published to GitHub Container Registry.*
 
 ![GHCR package](./screenshots/ghcr-package.png)
 
-### 9. GHCR image versions
+### 6. GHCR image versions
 
 *Show the published image tags, including the commit-based tag and latest tag.*
 
 ![GHCR image versions](./screenshots/ghcr-image-versions.png)
 
-### 10. GHCR publishing workflow
+### 7. GHCR publishing workflow
 
 *Show the GitHub Actions workflow successfully building and publishing the image to GHCR.*
 
