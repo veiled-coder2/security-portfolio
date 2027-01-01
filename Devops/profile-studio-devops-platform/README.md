@@ -1,149 +1,210 @@
 # 🚀 Profile Studio DevOps Platform
 
-> **A practical DevOps project demonstrating application CI/CD,
-> container deployment, Infrastructure as Code, and GitHub Actions
-> authentication using OIDC.**
+> **A practical DevOps project demonstrating application CI/CD, Docker container deployment, container image management with GitHub Container Registry (GHCR), Infrastructure as Code, and GitHub Actions authentication using OIDC.**
 
-This project extends the existing **Profile Studio** web application
-with an automated DevOps workflow. It is being developed inside the
-`security-portfolio` GitHub repository.
+This project extends the existing **Profile Studio** web application with automated DevOps workflows. It is being developed inside the `security-portfolio` GitHub repository.
 
-The project uses **Floci**, a local AWS emulator, to practise AWS-style
-services and infrastructure workflows without deploying resources to a
-real AWS account.
+The project uses **Floci**, a local AWS emulator, to practise AWS-style services and infrastructure workflows without deploying resources to a real AWS account.
 
-------------------------------------------------------------------------
+The application deployment is designed to run locally using Docker Compose and a self-hosted GitHub Actions runner. GitHub Container Registry (GHCR) is used to store and manage published application images.
+
+---
 
 ## 🎯 Project Objectives
 
--   🔄 Build an automated CI/CD pipeline with GitHub Actions.
--   🐳 Build and deploy the existing Profile Studio application using
-    Docker.
--   📦 Learn how container images and containers are updated during
-    application releases.
--   ☸️ Extend the deployment to Kubernetes and practise stable
-    application access through a Kubernetes Service.
--   🏗️ Use Terraform to define and manage infrastructure.
--   🔐 Configure GitHub Actions authentication using OpenID Connect
-    (OIDC), IAM roles, and AWS STS.
--   ☁️ Use Floci to simulate AWS services locally.
--   🗄️ Provision an S3 bucket for storing MongoDB backup files.
+- 🔄 Build automated CI/CD pipelines with GitHub Actions.
+- 🐳 Build, validate, and deploy the existing Profile Studio application using Docker.
+- 📦 Understand Docker image builds, tags, versions, and container replacement.
+- 📤 Publish application images to GitHub Container Registry (GHCR).
+- 📥 Pull published images from GHCR for application deployment.
+- 🏗️ Use Terraform to define and manage infrastructure.
+- 🔐 Configure GitHub Actions authentication using OpenID Connect (OIDC), IAM roles, and AWS STS.
+- ☁️ Use Floci to simulate AWS services locally.
+- 🗄️ Provision an S3 bucket for storing MongoDB backup files.
+- 🔁 Maintain separate workflows for application delivery and infrastructure provisioning.
 
 ## 🧱 Current Application
 
-Profile Studio is an existing web application that is already
-containerised and can be run locally with Docker Compose.
+Profile Studio is an existing web application that is already containerised and can be run locally with Docker Compose.
 
 The application currently uses:
 
--   **Frontend:** Existing Profile Studio frontend.
--   **Backend:** Node.js / Express.
--   **Database:** MongoDB.
--   **Containerisation:** Docker and Docker Compose.
--   **Persistent database storage:** Existing Docker volume.
+- **Frontend:** Existing Profile Studio frontend.
+- **Backend:** Node.js / Express.
+- **Database:** MongoDB.
+- **Containerisation:** Docker and Docker Compose.
+- **Persistent database storage:** Existing Docker volume.
 
-The existing application remains in its current directory. This project
-adds the DevOps automation around it rather than rebuilding the
-application from scratch.
+The existing application remains in its current directory. This project adds DevOps automation around it rather than rebuilding the application from scratch.
 
 ## 🗺️ Planned Architecture
 
-``` text
+### 1. Application CI/CD and deployment
+
+The application pipeline automates validation, Docker image creation, publishing, and deployment.
+
+```text
 Developer changes application code
               |
               v
-       Push to GitHub
+         Push to GitHub
               |
               v
-       GitHub Actions
+        GitHub Actions
               |
-       Build and test
+              v
+      Self-hosted Runner
               |
+              v
+       Install dependencies
+              |
+              v
+       Validate application
+              |
+              v
        Build Docker image
               |
-       Deploy updated application
+              v
+       Tag Docker image
               |
               v
-       Profile Studio
+       Log in to GHCR
+              |
+              v
+       Push image to GHCR
+              |
+              v
+       Pull published image
+              |
+              v
+       Docker Compose deployment
+              |
+              v
+        Profile Studio
+         localhost:3000
 ```
 
-Infrastructure automation is a related but separate workflow:
+The self-hosted runner executes the workflow commands. Docker Desktop provides the local Docker engine used to build images and run containers.
 
-``` text
+The application image is built and published to GHCR. During deployment, the published image is pulled and used by Docker Compose to recreate the application container.
+
+The MongoDB database uses persistent Docker volume storage so that replacing the application container does not mean replacing the database's stored data.
+
+### 2. Infrastructure CI/CD
+
+Infrastructure automation is a related but separate workflow.
+
+```text
 Terraform configuration change
               |
               v
-       GitHub Actions
+         Push to GitHub
               |
               v
- GitHub OIDC identity token
+        GitHub Actions
+              |
+              v
+      GitHub OIDC identity token
               |
               v
        AWS STS role assumption
               |
               v
-      Temporary credentials
+       Temporary credentials
               |
               v
-          Terraform
+           Terraform
               |
               v
        Floci AWS emulator
               |
               v
-       Simulated S3 bucket
+        Simulated S3 bucket
 ```
 
-> **Important:** Terraform is not required for every application change.
-> For example, changing a button can trigger the application CI/CD
-> pipeline without running Terraform. Terraform is used when
-> infrastructure needs to be created or changed.
+> **Important:** Terraform is not required for every application change. For example, changing a button can trigger the application CI/CD pipeline without running Terraform. Terraform is used when infrastructure needs to be created or changed.
+
+## 🐳 Docker Image Management and GHCR
+
+The application pipeline uses Docker to build an image from the existing Profile Studio Dockerfile.
+
+The image is tagged and published to GitHub Container Registry.
+
+**The intended image lifecycle is:**
+
+1. GitHub Actions checks out the repository.
+2. The runner installs dependencies and validates the application.
+3. Docker builds the application image.
+4. The image receives a GHCR tag.
+5. GitHub Actions authenticates to GHCR.
+6. The image is pushed to GHCR.
+7. The deployment step pulls the published image.
+8. Docker Compose uses the pulled image to recreate the backend container.
+
+GHCR stores the published Docker images separately from the GitHub source-code repository.
+
+The project will use a unique commit-based image tag to identify individual builds, alongside a `latest` tag that points to the most recently published image.
+
+This provides a way to identify image versions and supports future rollback demonstrations.
+
+**Registry:** `ghcr.io`
+
+**Planned image naming convention:**
+
+```text
+ghcr.io/veiled-coder2/profile-studio:<commit-sha>
+ghcr.io/veiled-coder2/profile-studio:latest
+```
 
 ## 🔐 GitHub Actions OIDC and IAM
 
-The project is configuring a GitHub OIDC identity provider and an IAM
-role so that GitHub Actions can request temporary credentials rather
-than relying on long-lived AWS access keys.
+The project is configuring a GitHub OIDC identity provider and an IAM role so that GitHub Actions can request temporary credentials rather than relying on long-lived AWS access keys.
 
 ### OIDC provider
 
-  -----------------------------------------------------------------------------------
-  Setting                             Configured value
-  ----------------------------------- -----------------------------------------------
-  Identity provider URL               `https://token.actions.githubusercontent.com`
-
-  Audience / client ID                `sts.amazonaws.com`
-
-  Simulated Floci account ID          `000000000000`
-  -----------------------------------------------------------------------------------
+| Setting | Configured value |
+|---|---|
+| Identity provider URL | `https://token.actions.githubusercontent.com` |
+| Audience / client ID | `sts.amazonaws.com` |
+| Simulated Floci account ID | `000000000000` |
 
 ### IAM role
 
-  Setting              Configured value
-  -------------------- ------------------------------------
-  Role name            `GitHubActionsTerraformRole`
-  Trusted repository   `veiled-coder2/security-portfolio`
-  Trusted branch       `master`
-  Trusted action       `sts:AssumeRoleWithWebIdentity`
+| Setting | Configured value |
+|---|---|
+| Role name | `GitHubActionsTerraformRole` |
+| Trusted repository | `veiled-coder2/security-portfolio` |
+| Trusted branch | `master` |
+| Trusted action | `sts:AssumeRoleWithWebIdentity` |
 
-The role's **trust policy** defines who is allowed to assume the role.
-The role's **permissions policy** defines what the role is allowed to do
-after it has been assumed.
+The role's **trust policy** defines who is allowed to assume the role. The role's **permissions policy** defines what the role is allowed to do after it has been assumed.
 
+> ⚠️ **Compatibility note:** Floci is an emulator, not the AWS cloud service. Support for individual AWS APIs and external OIDC token validation can differ from real AWS. The OIDC and STS flow must be tested against the exact Floci version before claiming that the full GitHub-to-STS exchange works.
 
-> ⚠️ **Compatibility note:** Floci is an emulator, not the AWS cloud
-> service. Support for individual AWS APIs and external OIDC token
-> validation can differ from real AWS. The OIDC and STS flow must be
-> tested against the exact Floci version before claiming that the full
-> GitHub-to-STS exchange works.
+## 🏗️ Terraform Infrastructure Automation
+
+Terraform is used to define and manage the infrastructure required by the project.
+
+The infrastructure workflow is separate from the application workflow.
+
+The planned Terraform configuration will provision an S3 bucket in Floci for MongoDB backup files.
+
+The intended infrastructure workflow includes:
+
+- Terraform configuration and provider setup.
+- Terraform formatting and validation.
+- Terraform plan.
+- GitHub Actions authentication using OIDC, where supported by the emulator.
+- Terraform apply against Floci.
+- Verification of the provisioned S3 bucket.
+
+The Terraform workflow will only need to run when infrastructure configuration changes or when infrastructure needs to be managed.
 
 ## 🗄️ Planned S3 Backup Integration
 
-The planned storage design keeps MongoDB as the application's primary
-database and uses an S3 bucket as a secondary destination for database
-backup files.
+The planned storage design keeps MongoDB as the application's primary database and uses an S3 bucket as a secondary destination for database backup files.
 
-``` text
+```text
 Profile Studio
       |
       v
@@ -156,28 +217,25 @@ Profile Studio
 
 The intended workflow is:
 
-1.  MongoDB continues to store the application's live profile records.
-2.  A backup process exports MongoDB data.
-3.  The backup file is uploaded to the S3 bucket in Floci.
-4.  The bucket is provisioned and managed through Terraform.
-5.  IAM permissions are limited to the S3 operations required by the
-    backup process.
+1. MongoDB continues to store the application's live profile records.
+2. A backup process exports MongoDB data.
+3. The backup file is uploaded to the S3 bucket in Floci.
+4. The bucket is provisioned and managed through Terraform.
+5. IAM permissions are limited to the S3 operations required by the backup process.
 
-The S3 bucket is intended for backup files; it is not a replacement for
-MongoDB and does not automatically back up the database merely by
-existing.
-
+The S3 bucket is intended for backup files; it is not a replacement for MongoDB and does not automatically back up the database merely by existing.
 
 ## 📁 Repository Structure
 
 The project lives inside the existing `security-portfolio` repository.
 
-``` text
+```text
 security-portfolio/
 │
 ├── .github/
 │   └── workflows/
-│       └── profile-studio-cicd.yml
+│       ├── application-ci-cd.yml
+│       └── terraform-ci-cd.yml
 │
 ├── Cloud Projects/
 │   └── AWS/
@@ -189,19 +247,19 @@ security-portfolio/
 │   │   └── # Existing Profile Studio application
 │   │
 │   └── profile-studio-devops-platform/
-│       ├── docker/
-│       ├── kubernetes/
 │       ├── terraform/
 │       ├── scripts/
+│       ├── docker/
+│       ├── screenshots/
 │       └── README.md
 │
 └── Network-Incident-Reports/
     └── ddos/
 ```
 
-The GitHub Actions workflow directory must remain at the repository root
-under `.github/workflows/`. The workflow can reference the existing
-application directory when building the Docker image.
+The GitHub Actions workflow directory must remain at the repository root under `.github/workflows/`.
+
+The application workflow references the existing application directory when building the Docker image. The Terraform workflow manages infrastructure separately.
 
 ## 📸 Project Screenshots
 
@@ -209,10 +267,9 @@ application directory when building the Docker image.
 
 *Show the Floci backend and its UI/dashboard running.*
 
-
 ![Floci backend dashboard screenshot](./screenshots/floci_backend.png)
-![Floci ui dashboard  screenshot](./screenshots/floci_ui_running.png)
 
+![Floci UI dashboard screenshot](./screenshots/floci_ui_running.png)
 
 ### 2. GitHub OIDC identity provider
 
@@ -224,95 +281,150 @@ application directory when building the Docker image.
 
 *Show the `GitHubActionsTerraformRole` and its trust relationship.*
 
-![IAM role trust policy screenshot cli](./screenshots/trust_policy_cli.png)
-![IAM role trust policy screenshot ui](./screenshots/trust_policy_ui.png)
+![IAM role trust policy screenshot CLI](./screenshots/trust_policy_cli.png)
 
+![IAM role trust policy screenshot UI](./screenshots/trust_policy_ui.png)
 
 ### 4. IAM permissions policy-role attachment
-
 
 ![IAM permissions policy screenshot](./screenshots/policy-role-attachment.png)
 
 ### 5. GitHub Actions workflow
 
+*Show the successful application CI/CD workflow execution.*
 
-![GitHub Actions workflow
-screenshot](./screenshots/github-actions-workflow.png)
+![GitHub Actions workflow screenshot](./screenshots/github-actions-workflow.png)
 
-### 6. Terraform-managed S3 bucket
+### 6. Local Docker image build
 
+*Show the Profile Studio Docker image built locally by the GitHub Actions runner.*
+
+![Local Docker image build](./screenshots/local-docker-image.png)
+
+### 7. Local Docker containers
+
+*Show the running Profile Studio backend and MongoDB containers.*
+
+![Local Docker containers](./screenshots/local-docker-containers.png)
+
+### 8. GHCR package
+
+*Show the Profile Studio package published to GitHub Container Registry.*
+
+![GHCR package](./screenshots/ghcr-package.png)
+
+### 9. GHCR image versions
+
+*Show the published image tags, including the commit-based tag and latest tag.*
+
+![GHCR image versions](./screenshots/ghcr-image-versions.png)
+
+### 10. GHCR publishing workflow
+
+*Show the GitHub Actions workflow successfully building and publishing the image to GHCR.*
+
+![GHCR publishing workflow](./screenshots/ghcr-publishing-workflow.png)
+
+### 11. Application deployment
+
+*Show the updated Profile Studio application after a successful deployment using the published image.*
+
+![Profile Studio deployment screenshot](./screenshots/profile-studio-deployment.png)
+
+### 12. GHCR image deployment
+
+*Show the deployment using the image pulled from GHCR.*
+
+![GHCR image deployment](./screenshots/ghcr-image-deployment.png)
+
+### 13. Terraform-managed S3 bucket
 
 ![Floci S3 bucket screenshot](./screenshots/floci-s3-bucket.png)
 
-### 7. Application deployment
+### Existing Kubernetes screenshot
 
-*screenshots showing the updated Profile Studio application after a
-successful deployment.*
+*Previously captured Kubernetes deployment screenshot retained for reference. Kubernetes is not part of the current Profile Studio project scope.*
 
-![Profile Studio deployment
-screenshot](./screenshots/profile-studio-deployment.png)
-
-### 8. Kubernetes deployment and Service
-
-*screenshots of the Kubernetes Deployment, Pods, and stable Service
-endpoint when this stage is implemented.*
-
-![Kubernetes deployment
-screenshot](./screenshots/kubernetes-deployment.png)
-
-
+![Kubernetes deployment screenshot](./screenshots/kubernetes-deployment.png)
 
 ## 🛣️ Implementation Roadmap
 
--   [x] Existing Profile Studio application created and containerised.
--   [x] Local Floci emulator configured.
--   [x] GitHub OIDC provider created in Floci.
--   [x] IAM role created with a repository/branch trust policy.
--   [x] Create and attach the role's permissions policy.
--   [ ] Verify IAM resources through the AWS CLI.
--   [ ] Confirm the supported OIDC/STS authentication flow in Floci.
--   [ ] Create Terraform configuration for the S3 backup bucket.
--   [ ] Configure and test the GitHub Actions application CI/CD
-    workflow.
--   [ ] Build and deploy updated Docker images.
--   [ ] Implement MongoDB backup and S3 upload.
--   [ ] Add Kubernetes Deployment and Service manifests.
--   [ ] Automate Kubernetes deployment through GitHub Actions.
--   [ ] Document test results, limitations, and lessons learned.
+### Application CI/CD and GHCR
+
+- [x] Existing Profile Studio application created and containerised.
+- [x] Local Docker Compose application setup.
+- [x] Configure GitHub Actions application workflow.
+- [x] Install application dependencies in the workflow.
+- [x] Validate JavaScript syntax.
+- [x] Validate Docker Compose configuration.
+- [x] Build the application Docker image in the workflow.
+- [ ] Verify successful automated local deployment.
+- [ ] Configure authentication to GHCR.
+- [ ] Tag application images for GHCR.
+- [ ] Push application images to GHCR.
+- [ ] Pull published images from GHCR.
+- [ ] Deploy using the pulled GHCR image.
+- [ ] Verify the application after deployment.
+- [ ] Document image versioning and rollback considerations.
+
+### Infrastructure CI/CD
+
+- [x] Local Floci emulator configured.
+- [x] GitHub OIDC provider created in Floci.
+- [x] IAM role created with a repository/branch trust policy.
+- [x] Create and attach the role's permissions policy.
+- [ ] Verify IAM resources through the AWS CLI.
+- [ ] Confirm the supported OIDC/STS authentication flow in Floci.
+- [ ] Create Terraform configuration for the S3 backup bucket.
+- [ ] Configure Terraform GitHub Actions workflow.
+- [ ] Run Terraform validation and plan.
+- [ ] Provision and verify the S3 bucket through Terraform.
+
+### MongoDB Backup Integration
+
+- [ ] Implement MongoDB backup/export.
+- [ ] Configure S3 upload to the Floci bucket.
+- [ ] Configure and verify required IAM permissions.
+- [ ] Test backup storage and retrieval.
+- [ ] Document the backup process and limitations.
+
+### Documentation
+
+- [ ] Capture screenshots of successful Docker and GHCR stages.
+- [ ] Capture screenshots of Terraform infrastructure automation.
+- [ ] Document test results, limitations, and lessons learned.
 
 ## ⚠️ Notes and Scope
 
--   Floci is used to simulate AWS services locally; resources created in
-    Floci are not real AWS resources.
--   A successful Terraform apply against Floci demonstrates the emulator
-    workflow, not a production AWS deployment.
--   The application pipeline and infrastructure pipeline have different
-    responsibilities and may run independently.
--   The Docker Compose deployment can reuse a stable host port when
-    replacing a container, provided the port mapping is reapplied and
-    available.
--   Kubernetes is a later project stage for practising rolling updates,
-    workload management, and stable Service networking.
--   The S3 backup integration will require application or backup-script
-    changes; creating a bucket alone does not create backups.
+- Floci is used to simulate AWS services locally; resources created in Floci are not real AWS resources.
+- A successful Terraform apply against Floci demonstrates the emulator workflow, not a production AWS deployment.
+- The application pipeline and infrastructure pipeline have different responsibilities and may run independently.
+- The self-hosted runner executes the workflow, while Docker Desktop provides the local Docker engine.
+- GHCR stores Docker images; it does not host the running Profile Studio application.
+- The local application remains accessible at `localhost:3000` while its containers and Docker engine are running.
+- Replacing the backend container does not require deleting the MongoDB data volume.
+- The Docker Compose deployment can reuse a stable host port when replacing a container, provided the port mapping is reapplied and available.
+- The S3 backup integration will require application or backup-script changes; creating a bucket alone does not create backups.
 
 ## 📚 Learning Outcomes
 
-By completing this project, I aim to demonstrate practical understanding
-of:
+By completing this project, I aim to demonstrate practical understanding of:
 
--   CI/CD pipeline design and automation.
--   Docker image builds and container replacement.
--   GitHub Actions workflow configuration.
--   OIDC-based workload identity federation.
--   IAM trust policies and permissions policies.
--   STS temporary credentials and role assumption.
--   Terraform infrastructure provisioning.
--   S3 object storage and database backup workflows.
--   Kubernetes Deployments, Pods, Services, and rolling updates.
--   Local AWS service emulation and its limitations.
+- CI/CD pipeline design and automation.
+- GitHub Actions workflow configuration.
+- Self-hosted GitHub Actions runners.
+- Docker image builds, tags, and version management.
+- Docker container replacement and deployment.
+- GitHub Container Registry and image publishing.
+- Pulling and deploying published container images.
+- Docker Compose application deployment.
+- OIDC-based workload identity federation.
+- IAM trust policies and permissions policies.
+- STS temporary credentials and role assumption.
+- Terraform infrastructure provisioning.
+- S3 object storage and database backup workflows.
+- Local AWS service emulation and its limitations.
 
-------------------------------------------------------------------------
+---
 
-**Project status:** 🚧 In progress --- currently working on the IAM
-permissions policy for `GitHubActionsTerraformRole`.
+**Project status:** 🚧 In progress — the application CI/CD workflow has been developed to build and deploy the local application. The next stages are verifying the deployment end to end, integrating GHCR publishing and image retrieval, and completing the separate Terraform infrastructure workflow.
