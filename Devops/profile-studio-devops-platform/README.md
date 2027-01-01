@@ -80,9 +80,6 @@ The application CI/CD implementation is documented in two stages: local Docker C
 ### Part A: Local Docker CI/CD
 
 This stage demonstrates how GitHub Actions automates application validation, Docker image building, and local deployment using a self-hosted runner, without relying on a container registry.
-### Part A: Local Docker CI/CD
-
-This stage demonstrates how GitHub Actions automates application validation, Docker image building, and local deployment using a self-hosted runner and Docker Compose.
 
 #### 1. Successful local CI/CD workflow
 
