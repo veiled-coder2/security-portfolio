@@ -112,34 +112,6 @@ The deployed application is accessible locally at `http://localhost:3000`.
 
 This stage extends the local CI/CD pipeline by introducing GHCR as a container image registry. The application image is published to GHCR, retrieved during deployment, and used to recreate the backend container.
 
-#### 4. Published GHCR package and image versions
-
-The Profile Studio Docker image is published to GitHub Container Registry. Commit-based tags identify individual image versions, while the `latest` tag points to the most recently published image.
-
-![Profile Studio GHCR package](./screenshots/ghcr-package.png)
-
-![Published GHCR image versions](./screenshots/ghcr-image-versions.png)
-
-#### 5. Successful GHCR publishing workflow
-
-The GitHub Actions workflow authenticates to GHCR, tags the locally built image, and pushes the image to the registry.
-
-![Successful GHCR publishing workflow](./screenshots/ghcr-publishing-workflow.png)
-
-#### 6. Pulling the published image from GHCR
-
-The deployment environment retrieves the published Profile Studio image from GHCR using its registry reference and version tag.
-
-![Profile Studio image pulled from GHCR](./screenshots/ghcr-image-pull.png)
-
-#### 7. Deployment using the GHCR image
-
-Docker Compose uses the retrieved GHCR image to recreate the backend container. The running container uses the published image rather than the original local-only `profile-studio:ci` image.
-
-![Profile Studio deployed using GHCR image](./screenshots/ghcr-image-deployment.png)
-
-#### 8. Profile Studio after GHCR-based deployment
-
 ## 🐳 Docker Image Management and GHCR
 
 The application pipeline uses Docker to build an image from the existing Profile Studio Dockerfile.
@@ -175,6 +147,34 @@ ghcr.io/veiled-coder2/profile-studio:latest
 The application is accessible locally after deployment using the image retrieved from GitHub Container Registry.
 
 ![Profile Studio running after GHCR deployment](./screenshots/ghcr-profile-studio-running.png)
+
+#### 1. Published GHCR package and image versions
+
+The Profile Studio Docker image is published to GitHub Container Registry. Commit-based tags identify individual image versions, while the `latest` tag points to the most recently published image.
+
+![Profile Studio GHCR package](./screenshots/ghcr-package.png)
+
+![Published GHCR image versions](./screenshots/ghcr-image-versions.png)
+
+#### 2. Successful GHCR publishing workflow
+
+The GitHub Actions workflow authenticates to GHCR, tags the locally built image, and pushes the image to the registry.
+
+![Successful GHCR publishing workflow](./screenshots/ghcr-publishing-workflow.png)
+
+#### 3. Pulling the published image from GHCR
+
+The deployment environment retrieves the published Profile Studio image from GHCR using its registry reference and version tag.
+
+![Profile Studio image pulled from GHCR](./screenshots/ghcr-image-pull.png)
+
+#### 4. Deployment using the GHCR image
+
+Docker Compose uses the retrieved GHCR image to recreate the backend container. The running container uses the published image rather than the original local-only `profile-studio:ci` image.
+
+![Profile Studio deployed using GHCR image](./screenshots/ghcr-image-deployment.png)
+
+#### 8. Profile Studio after GHCR-based deployment
 
 
 ### 2. Infrastructure CI/CD (TERRAFORM + AWS)
