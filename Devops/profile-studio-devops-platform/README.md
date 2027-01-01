@@ -51,15 +51,19 @@ application from scratch.
 ``` text
 Developer changes application code
               |
-              v
+              
        Push to GitHub
               |
-              v
+              
        GitHub Actions
               |
        Build and test
               |
        Build Docker image
+              |
+      Push to GHCR registry
+              |
+    Retrieve Updated Image
               |
        Deploy updated application
               |
