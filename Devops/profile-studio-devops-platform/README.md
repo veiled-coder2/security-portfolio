@@ -112,41 +112,6 @@ The deployed application is accessible locally at `http://localhost:3000`.
 
 This stage extends the local CI/CD pipeline by introducing GHCR as a container image registry. The application image is published to GHCR, retrieved during deployment, and used to recreate the backend container.
 
-## 🐳 Docker Image Management and GHCR
-
-The application pipeline uses Docker to build an image from the existing Profile Studio Dockerfile.
-
-The image is tagged and published to GitHub Container Registry.
-
-**The intended image lifecycle is:**
-
-1. GitHub Actions checks out the repository.
-2. The runner installs dependencies and validates the application.
-3. Docker builds the application image.
-4. The image receives a GHCR tag.
-5. GitHub Actions authenticates to GHCR.
-6. The image is pushed to GHCR.
-7. The deployment step pulls the published image.
-8. Docker Compose uses the pulled image to recreate the backend container.
-
-GHCR stores the published Docker images separately from the GitHub source-code repository.
-
-The project will use a unique commit-based image tag to identify individual builds, alongside a `latest` tag that points to the most recently published image.
-
-This provides a way to identify image versions and supports future rollback demonstrations.
-
-**Registry:** `ghcr.io`
-
-**Planned image naming convention:**
-
-```text
-ghcr.io/veiled-coder2/profile-studio:<commit-sha>
-ghcr.io/veiled-coder2/profile-studio:latest
-```
-
-The application is accessible locally after deployment using the image retrieved from GitHub Container Registry.
-
-![Profile Studio running after GHCR deployment](./screenshots/ghcr-profile-studio-running.png)
 
 #### 1. Published GHCR package and image versions
 
