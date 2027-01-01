@@ -133,12 +133,44 @@ Docker Compose uses the retrieved GHCR image to recreate the backend container. 
 
 #### 8. Profile Studio after GHCR-based deployment
 
+## 🐳 Docker Image Management and GHCR
+
+The application pipeline uses Docker to build an image from the existing Profile Studio Dockerfile.
+
+The image is tagged and published to GitHub Container Registry.
+
+**The intended image lifecycle is:**
+
+1. GitHub Actions checks out the repository.
+2. The runner installs dependencies and validates the application.
+3. Docker builds the application image.
+4. The image receives a GHCR tag.
+5. GitHub Actions authenticates to GHCR.
+6. The image is pushed to GHCR.
+7. The deployment step pulls the published image.
+8. Docker Compose uses the pulled image to recreate the backend container.
+
+GHCR stores the published Docker images separately from the GitHub source-code repository.
+
+The project will use a unique commit-based image tag to identify individual builds, alongside a `latest` tag that points to the most recently published image.
+
+This provides a way to identify image versions and supports future rollback demonstrations.
+
+**Registry:** `ghcr.io`
+
+**Planned image naming convention:**
+
+```text
+ghcr.io/veiled-coder2/profile-studio:<commit-sha>
+ghcr.io/veiled-coder2/profile-studio:latest
+```
+
 The application is accessible locally after deployment using the image retrieved from GitHub Container Registry.
 
 ![Profile Studio running after GHCR deployment](./screenshots/ghcr-profile-studio-running.png)
 
 
-### 2. Infrastructure CI/CD
+### 2. Infrastructure CI/CD (TERRAFORM + AWS)
 
 Infrastructure automation is a related but separate workflow.
 
@@ -172,37 +204,6 @@ Terraform configuration change
 
 > **Important:** Terraform is not required for every application change. For example, changing a button can trigger the application CI/CD pipeline without running Terraform. Terraform is used when infrastructure needs to be created or changed.
 
-## 🐳 Docker Image Management and GHCR
-
-The application pipeline uses Docker to build an image from the existing Profile Studio Dockerfile.
-
-The image is tagged and published to GitHub Container Registry.
-
-**The intended image lifecycle is:**
-
-1. GitHub Actions checks out the repository.
-2. The runner installs dependencies and validates the application.
-3. Docker builds the application image.
-4. The image receives a GHCR tag.
-5. GitHub Actions authenticates to GHCR.
-6. The image is pushed to GHCR.
-7. The deployment step pulls the published image.
-8. Docker Compose uses the pulled image to recreate the backend container.
-
-GHCR stores the published Docker images separately from the GitHub source-code repository.
-
-The project will use a unique commit-based image tag to identify individual builds, alongside a `latest` tag that points to the most recently published image.
-
-This provides a way to identify image versions and supports future rollback demonstrations.
-
-**Registry:** `ghcr.io`
-
-**Planned image naming convention:**
-
-```text
-ghcr.io/veiled-coder2/profile-studio:<commit-sha>
-ghcr.io/veiled-coder2/profile-studio:latest
-```
 
 ## 🔐 GitHub Actions OIDC and IAM
 
@@ -395,52 +396,7 @@ The application workflow references the existing application directory when buil
 
 ![Kubernetes deployment screenshot](./screenshots/kubernetes-deployment.png)
 
-## 🛣️ Implementation Roadmap
 
-### Application CI/CD and GHCR
-
-- [x] Existing Profile Studio application created and containerised.
-- [x] Local Docker Compose application setup.
-- [x] Configure GitHub Actions application workflow.
-- [x] Install application dependencies in the workflow.
-- [x] Validate JavaScript syntax.
-- [x] Validate Docker Compose configuration.
-- [x] Build the application Docker image in the workflow.
-- [ ] Verify successful automated local deployment.
-- [ ] Configure authentication to GHCR.
-- [ ] Tag application images for GHCR.
-- [ ] Push application images to GHCR.
-- [ ] Pull published images from GHCR.
-- [ ] Deploy using the pulled GHCR image.
-- [ ] Verify the application after deployment.
-- [ ] Document image versioning and rollback considerations.
-
-### Infrastructure CI/CD
-
-- [x] Local Floci emulator configured.
-- [x] GitHub OIDC provider created in Floci.
-- [x] IAM role created with a repository/branch trust policy.
-- [x] Create and attach the role's permissions policy.
-- [ ] Verify IAM resources through the AWS CLI.
-- [ ] Confirm the supported OIDC/STS authentication flow in Floci.
-- [ ] Create Terraform configuration for the S3 backup bucket.
-- [ ] Configure Terraform GitHub Actions workflow.
-- [ ] Run Terraform validation and plan.
-- [ ] Provision and verify the S3 bucket through Terraform.
-
-### MongoDB Backup Integration
-
-- [ ] Implement MongoDB backup/export.
-- [ ] Configure S3 upload to the Floci bucket.
-- [ ] Configure and verify required IAM permissions.
-- [ ] Test backup storage and retrieval.
-- [ ] Document the backup process and limitations.
-
-### Documentation
-
-- [ ] Capture screenshots of successful Docker and GHCR stages.
-- [ ] Capture screenshots of Terraform infrastructure automation.
-- [ ] Document test results, limitations, and lessons learned.
 
 ## ⚠️ Notes and Scope
 
