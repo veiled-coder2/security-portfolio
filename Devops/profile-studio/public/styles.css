@@ -116,3 +116,60 @@ button { cursor: pointer; }
 .person-card .person-meta {
   border-color: color-mix(in srgb, var(--card-accent) 25%, transparent);
 }
+.cicd-announcement {
+  margin: 30px auto;
+  padding: 32px 24px;
+  max-width: 850px;
+  text-align: center;
+  border-radius: 20px;
+
+  background: linear-gradient(
+    120deg,
+    #0d6e6e,
+    #164e63,
+    #4338ca
+  );
+
+  color: #ffffff;
+  box-shadow: 0 12px 35px rgba(13, 110, 110, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.cicd-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 15px;
+  margin-bottom: 16px;
+
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50px;
+
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.cicd-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #6dffb0;
+  box-shadow: 0 0 12px #6dffb0;
+}
+
+.cicd-announcement h2 {
+  margin: 0 0 12px;
+  font-size: clamp(25px, 4vw, 38px);
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -1px;
+}
+
+.cicd-announcement p {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+}

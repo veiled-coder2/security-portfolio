@@ -12,17 +12,6 @@ The application deployment is designed to run locally using Docker Compose and a
 
 ## 🎯 Project Objectives
 
-- 🔄 Build automated CI/CD pipelines with GitHub Actions.
-- 🐳 Build, validate, and deploy the existing Profile Studio application using Docker.
-- 📦 Understand Docker image builds, tags, versions, and container replacement.
-- 📤 Publish application images to GitHub Container Registry (GHCR).
-- 📥 Pull published images from GHCR for application deployment.
-- 🏗️ Use Terraform to define and manage infrastructure.
-- 🔐 Configure GitHub Actions authentication using OpenID Connect (OIDC), IAM roles, and AWS STS.
-- ☁️ Use Floci to simulate AWS services locally.
-- 🗄️ Provision an S3 bucket for storing MongoDB backup files.
-- 🔁 Maintain separate workflows for application delivery and infrastructure provisioning.
-
 ## 🧱 Current Application
 
 Profile Studio is an existing web application that is already containerised and can be run locally with Docker Compose.
@@ -84,11 +73,70 @@ Developer changes application code
          localhost:3000
 ```
 
-The self-hosted runner executes the workflow commands. Docker Desktop provides the local Docker engine used to build images and run containers.
+## 📸 Application CI/CD Screenshots
 
-The application image is built and published to GHCR. During deployment, the published image is pulled and used by Docker Compose to recreate the application container.
+The application CI/CD implementation is documented in two stages: local Docker CI/CD and registry-based CI/CD using GitHub Container Registry (GHCR).
 
-The MongoDB database uses persistent Docker volume storage so that replacing the application container does not mean replacing the database's stored data.
+### Part A: Local Docker CI/CD
+
+This stage demonstrates how GitHub Actions automates application validation, Docker image building, and local deployment using a self-hosted runner, without relying on a container registry.
+
+#### 1. Successful local CI/CD workflow
+
+The GitHub Actions workflow executes the application validation, Docker image build, and Docker Compose deployment stages.
+
+![Successful local CI/CD workflow](./screenshots/local-ci-cd-workflow.png)
+
+#### 2. Locally built Docker image
+
+The workflow builds the Profile Studio Docker image locally and tags it as `profile-studio:ci`.
+
+![Locally built Profile Studio Docker image](./screenshots/local-docker-image.png)
+
+#### 3. Running containers and deployed application
+
+Docker Compose runs the backend and MongoDB containers. The application is accessible locally at `http://localhost:3000`.
+
+![Running Profile Studio Docker containers](./screenshots/local-docker-containers.png)
+
+![Profile Studio running locally](./screenshots/local-profile-studio-running.png)
+
+### Part B: CI/CD with GitHub Container Registry (GHCR)
+
+This stage extends the local CI/CD pipeline by introducing GHCR as a container image registry. The application image is published to GHCR, retrieved during deployment, and used to recreate the backend container.
+
+#### 4. Published GHCR package and image versions
+
+The Profile Studio Docker image is published to GitHub Container Registry. Commit-based tags identify individual image versions, while the `latest` tag points to the most recently published image.
+
+![Profile Studio GHCR package](./screenshots/ghcr-package.png)
+
+![Published GHCR image versions](./screenshots/ghcr-image-versions.png)
+
+#### 5. Successful GHCR publishing workflow
+
+The GitHub Actions workflow authenticates to GHCR, tags the locally built image, and pushes the image to the registry.
+
+![Successful GHCR publishing workflow](./screenshots/ghcr-publishing-workflow.png)
+
+#### 6. Pulling the published image from GHCR
+
+The deployment environment retrieves the published Profile Studio image from GHCR using its registry reference and version tag.
+
+![Profile Studio image pulled from GHCR](./screenshots/ghcr-image-pull.png)
+
+#### 7. Deployment using the GHCR image
+
+Docker Compose uses the retrieved GHCR image to recreate the backend container. The running container uses the published image rather than the original local-only `profile-studio:ci` image.
+
+![Profile Studio deployed using GHCR image](./screenshots/ghcr-image-deployment.png)
+
+#### 8. Profile Studio after GHCR-based deployment
+
+The application is accessible locally after deployment using the image retrieved from GitHub Container Registry.
+
+![Profile Studio running after GHCR deployment](./screenshots/ghcr-profile-studio-running.png)
+
 
 ### 2. Infrastructure CI/CD
 
