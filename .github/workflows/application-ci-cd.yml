@@ -43,7 +43,7 @@ jobs:
       - name: Validate Docker Compose
         run: docker compose -f Devops/profile-studio/docker-compose.yaml config -q
 
-      # Step 6: Build Docker image
+      # Step 6: Build my Docker image
       - name: Build application Docker image
         run: |
           docker build \
