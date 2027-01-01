@@ -10,6 +10,10 @@ on:
       - '.github/workflows/application-ci-cd.yml'
 
   workflow_dispatch:
+  
+permissions:
+  contents: read
+  packages: write
 
 jobs:
   application-ci:
@@ -50,3 +54,27 @@ jobs:
             -t profile-studio:ci \
             -f Devops/profile-studio/Dockerfile \
             Devops/profile-studio
+      # Step 7: Deploy the CI-built image
+      - name: Run application with Docker Compose
+        run: |
+          docker compose -f - up -d --force-recreate backend <<'EOF'
+          services:
+            backend:
+              image: profile-studio:ci
+              ports:
+                - "3000:3000"
+              environment:
+                PORT: 3000
+                MONGODB_URI: mongodb://mongodb:27017/profile_studio
+              depends_on:
+                - mongodb
+
+            mongodb:
+              image: mongo:latest
+              volumes:
+                - profile-studio-data:/data/db
+
+          volumes:
+            profile-studio-data:
+              external: true
+          EOF
